@@ -1,0 +1,25 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(dotnet build *)",
+      "Skill(run)",
+      "PowerShell(Stop-Process *)",
+      "Bash(python -c ' *)",
+      "PowerShell(Get-Process *)",
+      "PowerShell([ChildEnum2]::ListChildren\\([IntPtr]987776\\))",
+      "PowerShell([ChildEnum3]::SendMessage\\([IntPtr]1315316, [ChildEnum3]::BM_CLICK, [IntPtr]::Zero, [IntPtr]::Zero\\))",
+      "Bash(tasklist //FI \"IMAGENAME eq IndustrialEdgeGateway.WinForms.exe\")",
+      "Bash(powershell -NoProfile -Command \"Get-Process -Name IndustrialEdgeGateway.WinForms -ErrorAction SilentlyContinue\")",
+      "Bash(rm -f \"gateway.db.bak_20260623_112534\")",
+      "Bash(cp gateway.db gateway.db.bak___TRACKED_VAR__)",
+      "Bash(cp gateway.db-wal gateway.db-wal.bak___TRACKED_VAR__)",
+      "Bash(cp gateway.db-shm gateway.db-shm.bak___TRACKED_VAR__)",
+      "Bash(iconv -f utf-8 -t utf-8)",
+      "Bash(python3)",
+      "Bash(python3 -c ' *)",
+      "Bash(MSYS_NO_PATHCONV=1 python3 -c ' *)",
+      "Bash(cp gateway.db.bak_test_151542 gateway.db)",
+      "Bash(rm -f gateway.db.bak_test_*)"
+    ]
+  }
+}

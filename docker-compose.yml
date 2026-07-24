@@ -1,0 +1,33 @@
+services:
+  gateway:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    environment:
+      - Mqtt__Host=mqtt-broker
+      - Mqtt__Port=1883
+      - Device__MachineId=A01
+      - Device__Site=TAINAN
+    depends_on:
+      - mqtt-broker
+    volumes:
+      - ./data:/app/data
+      - ./logs:/app/logs
+
+  mqtt-broker:
+    image: eclipse-mosquitto:latest
+    ports:
+      - "1883:1883"
+      - "9001:9001"
+    volumes:
+      - ./mosquitto/config:/mosquitto/config
+      - ./mosquitto/data:/mosquitto/data
+      - ./mosquitto/log:/mosquitto/log
+    # Allow anonymous access for testing
+    command: mosquitto -c /mosquitto-no-auth.conf
+    # We need to provide a basic config or use flags to allow anonymous access for a quick start
+    # For demonstration, we'll use a simple approach.
+
+networks:
+  default:
+    name: edge-network

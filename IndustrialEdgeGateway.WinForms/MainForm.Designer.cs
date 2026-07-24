@@ -47,6 +47,7 @@ partial class MainForm
         btnExportLogs = new Button();
         btnDelVariable = new Button();
         btnDelEvent = new Button();
+        btnBatchAddEventLink = new Button();
         btnDelEventLink = new Button();
         btnDelAlarm = new Button();
         grpConn = new GroupBox();
@@ -229,8 +230,11 @@ partial class MainForm
         GroupBox g3 = new GroupBox { Text = "Event Links", Dock = DockStyle.Fill };
         dgvEventLinks.Dock = DockStyle.Fill; dgvEventLinks.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
         FlowLayoutPanel g3Btns = new FlowLayoutPanel { Dock = DockStyle.Bottom, Height = 34 };
+        btnBatchAddEventLink.Text = "+ Batch Add VIDs"; btnBatchAddEventLink.Size = new Size(140, 28);
+        btnBatchAddEventLink.Click += btnBatchAddLink_Click;
         btnDelEventLink.Text = "- Delete Selected"; btnDelEventLink.Size = new Size(140, 28); btnDelEventLink.ForeColor = Color.Red;
         btnDelEventLink.Click += btnDelEventLink_Click;
+        g3Btns.Controls.Add(btnBatchAddEventLink);
         g3Btns.Controls.Add(btnDelEventLink);
         g3.Controls.Add(dgvEventLinks);
         g3.Controls.Add(g3Btns);
@@ -381,6 +385,7 @@ partial class MainForm
     private System.Windows.Forms.Button btnExportLogs;
     private System.Windows.Forms.Button btnDelVariable;
     private System.Windows.Forms.Button btnDelEvent;
+    private System.Windows.Forms.Button btnBatchAddEventLink;
     private System.Windows.Forms.Button btnDelEventLink;
     private System.Windows.Forms.Button btnDelAlarm;
     private System.Windows.Forms.GroupBox grpConn;

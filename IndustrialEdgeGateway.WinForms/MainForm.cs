@@ -508,6 +508,77 @@ public partial class MainForm : Form
         }
     }
 
+    private async void btnBatchAddLink_Click(object? sender, EventArgs e)
+    {
+        using var dlg = new Form
+        {
+            Text = "Batch Add Event Links",
+            Width = 420,
+            Height = 220,
+            StartPosition = FormStartPosition.CenterParent,
+            FormBorderStyle = FormBorderStyle.FixedDialog,
+            MaximizeBox = false,
+            MinimizeBox = false
+        };
+
+        var lblCeid = new System.Windows.Forms.Label { Text = "CEID (Target Event ID):", Location = new System.Drawing.Point(15, 15), AutoSize = true };
+        var txtCeid = new System.Windows.Forms.TextBox { Location = new System.Drawing.Point(15, 35), Width = 370 };
+
+        var lblVids = new System.Windows.Forms.Label { Text = "VIDs (Comma/Space separated, e.g. 1, 2, 3, 5):", Location = new System.Drawing.Point(15, 70), AutoSize = true };
+        var txtVids = new System.Windows.Forms.TextBox { Location = new System.Drawing.Point(15, 90), Width = 370 };
+
+        var btnOk = new System.Windows.Forms.Button { Text = "OK", DialogResult = System.Windows.Forms.DialogResult.OK, Location = new System.Drawing.Point(220, 130), Width = 80 };
+        var btnCancel = new System.Windows.Forms.Button { Text = "Cancel", DialogResult = System.Windows.Forms.DialogResult.Cancel, Location = new System.Drawing.Point(305, 130), Width = 80 };
+
+        dlg.Controls.AddRange(new System.Windows.Forms.Control[] { lblCeid, txtCeid, lblVids, txtVids, btnOk, btnCancel });
+        dlg.AcceptButton = btnOk;
+        dlg.CancelButton = btnCancel;
+
+        if (dlg.ShowDialog() == System.Windows.Forms.DialogResult.OK)
+        {
+            if (!int.TryParse(txtCeid.Text.Trim(), out var ceid) || ceid <= 0)
+            {
+                System.Windows.Forms.MessageBox.Show("請輸入有效的 CEID 數字。", "輸入錯誤", System.Windows.Forms.MessageBoxButtons.OK, System.Windows.Forms.MessageBoxIcon.Warning);
+                return;
+            }
+
+            var rawVids = txtVids.Text.Split(new[] { ',', '，', ' ', '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries);
+            var parsedVids = rawVids.Select(v => int.TryParse(v.Trim(), out var p) ? p : -1)
+                                    .Where(v => v > 0)
+                                    .Distinct()
+                                    .ToList();
+
+            if (parsedVids.Count == 0)
+            {
+                System.Windows.Forms.MessageBox.Show("請至少輸入一個有效的 VID 數字（可用逗號隔開）。", "輸入錯誤", System.Windows.Forms.MessageBoxButtons.OK, System.Windows.Forms.MessageBoxIcon.Warning);
+                return;
+            }
+
+            var currentLinks = (System.ComponentModel.BindingList<EventLink>)_linkBindingSource.DataSource;
+            int addedCount = 0;
+
+            foreach (var vid in parsedVids)
+            {
+                bool exists = currentLinks.Any(l => l.CEID == ceid && l.VID == vid);
+                if (!exists)
+                {
+                    var newLink = new EventLink
+                    {
+                        Id = Guid.NewGuid(),
+                        CEID = ceid,
+                        VID = vid
+                    };
+                    await _configRepo.AddEventLinkAsync(newLink);
+                    currentLinks.Add(newLink);
+                    addedCount++;
+                }
+            }
+
+            System.Windows.Forms.MessageBox.Show($"成功新增 {addedCount} 筆 Event Link (CEID: {ceid})！", "批量建立成功", System.Windows.Forms.MessageBoxButtons.OK, System.Windows.Forms.MessageBoxIcon.Information);
+            AddLog($"Batch added {addedCount} event links for CEID {ceid}.");
+        }
+    }
+
     private async void btnDelEventLink_Click(object sender, EventArgs e)
     {
         if (dgvEventLinks.CurrentRow?.DataBoundItem is not EventLink l)

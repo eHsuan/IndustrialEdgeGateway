@@ -168,11 +168,76 @@ public partial class MainForm : Form
         };
     }
 
+    private void SetupEventLinksGrid()
+    {
+        dgvEventLinks.DataError += (s, e) =>
+        {
+            // 阻擋未處理 FormatException 導致視窗彈出
+            e.ThrowException = false;
+        };
+
+        dgvEventLinks.CellParsing += async (s, e) =>
+        {
+            if (e.RowIndex < 0 || e.ColumnIndex < 0) return;
+            string colName = dgvEventLinks.Columns[e.ColumnIndex].Name;
+
+            if (colName.Equals("VID", StringComparison.OrdinalIgnoreCase) && e.Value is string rawText)
+            {
+                var rawVids = rawText.Split(new[] { ',', '，', ' ', '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries);
+                var parsedVids = rawVids.Select(v => int.TryParse(v.Trim(), out var p) ? p : -1)
+                                        .Where(v => v > 0)
+                                        .Distinct()
+                                        .ToList();
+
+                if (parsedVids.Count > 0)
+                {
+                    // 1. 第一個 VID 填入目前這一個 Cell
+                    e.Value = parsedVids[0];
+                    e.ParsingApplied = true;
+
+                    // 2. 若有多個 VID (如 1001, 1002, 1003)，自動為剩餘的 1002, 1003 批量擴充成獨立的 Row
+                    if (parsedVids.Count > 1)
+                    {
+                        var row = dgvEventLinks.Rows[e.RowIndex];
+                        int ceid = 0;
+                        if (row.DataBoundItem is EventLink currentLink) ceid = currentLink.CEID;
+                        else if (row.Cells["CEID"].Value != null && int.TryParse(row.Cells["CEID"].Value.ToString(), out var c)) ceid = c;
+
+                        if (ceid > 0)
+                        {
+                            var currentLinks = (System.ComponentModel.BindingList<EventLink>)_linkBindingSource.DataSource;
+                            int extraAdded = 0;
+                            for (int i = 1; i < parsedVids.Count; i++)
+                            {
+                                int extraVid = parsedVids[i];
+                                bool exists = currentLinks.Any(l => l.CEID == ceid && l.VID == extraVid);
+                                if (!exists)
+                                {
+                                    var newLink = new EventLink
+                                    {
+                                        Id = Guid.NewGuid(),
+                                        CEID = ceid,
+                                        VID = extraVid
+                                    };
+                                    await _configRepo.AddEventLinkAsync(newLink);
+                                    currentLinks.Add(newLink);
+                                    extraAdded++;
+                                }
+                            }
+                            AddLog($"Smart Split: Automatically added {extraAdded} extra event links for CEID {ceid}.");
+                        }
+                    }
+                }
+            }
+        };
+    }
+
     private void SetupDeviceList()
     {
         // 綁定 DataGridView 到 BindingSource (這是一次性設定)
         dgvVariables.DataSource = _varBindingSource;
         SetupEventsGrid(); // 設定 CEID DataGridView 欄位 (包含 MsgType 下拉選單)
+        SetupEventLinksGrid(); // 設定 EventLinks 智慧拆列與 DataError 防護
         dgvEventLinks.DataSource = _linkBindingSource;
         dgvAlarmsConfig.DataSource = _alarmBindingSource;
 

@@ -111,11 +111,68 @@ public partial class MainForm : Form
         };
     }
 
+    private void SetupEventsGrid()
+    {
+        dgvEvents.AutoGenerateColumns = false;
+        dgvEvents.Columns.Clear();
+
+        dgvEvents.Columns.Add(new DataGridViewTextBoxColumn
+        {
+            DataPropertyName = "CEID",
+            HeaderText = "CEID",
+            Name = "CEID",
+            Width = 80
+        });
+
+        dgvEvents.Columns.Add(new DataGridViewTextBoxColumn
+        {
+            DataPropertyName = "Name",
+            HeaderText = "Name",
+            Name = "Name",
+            Width = 150
+        });
+
+        var cmbMsgTypeColumn = new DataGridViewComboBoxColumn
+        {
+            DataPropertyName = "MsgType",
+            HeaderText = "MsgType",
+            Name = "MsgType",
+            Width = 120,
+            DisplayStyle = DataGridViewComboBoxDisplayStyle.ComboBox
+        };
+        cmbMsgTypeColumn.Items.AddRange("TrackInReq", "TrackOutReq", "ProcessData", "EventReport");
+        dgvEvents.Columns.Add(cmbMsgTypeColumn);
+
+        dgvEvents.Columns.Add(new DataGridViewTextBoxColumn
+        {
+            DataPropertyName = "TriggerExpression",
+            HeaderText = "TriggerExpression",
+            Name = "TriggerExpression",
+            Width = 200
+        });
+
+        dgvEvents.Columns.Add(new DataGridViewTextBoxColumn
+        {
+            DataPropertyName = "CooldownMs",
+            HeaderText = "CooldownMs",
+            Name = "CooldownMs",
+            Width = 90
+        });
+
+        dgvEvents.DataSource = _eventBindingSource;
+
+        dgvEvents.DataError += (s, e) =>
+        {
+            // 避免 ComboBox 綁定到非預設選項的舊資料時彈出預設 Exception 對話窗
+            e.ThrowException = false;
+        };
+    }
+
     private void SetupDeviceList()
     {
         // 綁定 DataGridView 到 BindingSource (這是一次性設定)
         dgvVariables.DataSource = _varBindingSource;
-        dgvEvents.DataSource = _eventBindingSource;
+        SetupEventsGrid(); // 設定 CEID DataGridView 欄位 (包含 MsgType 下拉選單)
         dgvEventLinks.DataSource = _linkBindingSource;
         dgvAlarmsConfig.DataSource = _alarmBindingSource;
 
@@ -128,7 +185,6 @@ public partial class MainForm : Form
             };
         }
         HideInternalColumns(dgvVariables);
-        HideInternalColumns(dgvEvents);
         HideInternalColumns(dgvAlarmsConfig);
         HideInternalColumns(dgvEventLinks);
 
